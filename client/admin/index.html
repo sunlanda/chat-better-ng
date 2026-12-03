@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-CN" ng-app="chatBetterAdmin">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="ChatBetter 管理控制台：管理知识库文档、测试嵌入助手并配置网站挂件。">
+  <title>ChatBetter · 管理控制台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f46e5'/%3E%3Cpath d='M16 7l2.2 5.8L24 15l-5.8 2.2L16 23l-2.2-5.8L8 15l5.8-2.2z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body ng-controller="ShellController as shell">
+
+  <!-- Inline SVG sprite: no external images. -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M4 20.5A1.5 1.5 0 0 1 5.5 19H20"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M17 3l4 4"/><path d="M14 6l3 3"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3"/><path d="M16 9l4 3-4 3"/><path d="M14 4l-4 16"/></symbol>
+  </svg>
+
+  <!-- ============ Route templates ============ -->
+
+  <script type="text/ng-template" id="tpl/login.html">
+    <div class="auth">
+      <section class="auth__brand" aria-label="ChatBetter 产品介绍">
+        <div class="auth__brand-head">
+          <span class="brand-mark brand-mark--lg"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span>
+          <span class="brand-name">ChatBetter</span>
+        </div>
+        <div class="auth__pitch">
+          <p class="eyebrow eyebrow--light">KNOWLEDGE · ANSWERS · EMBED</p>
+          <h1>把知识库，<br><em>变成会答话的同事。</em></h1>
+          <p class="auth__lede">上传文档、自动章节切片、生成带引用的回答，再用一行脚本嵌入你的网站。</p>
+          <ul class="auth__points">
+            <li><span class="point-tick"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg></span>PDF / DOC / DOCX / TXT / MD 批量导入</li>
+            <li><span class="point-tick"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg></span>自动章节拆分、摘要与向量切片</li>
+            <li><span class="point-tick"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg></span>每次回答都附带可追溯的引用来源</li>
+          </ul>
+        </div>
+        <p class="auth__brand-foot">chat-better-ng · Admin Console</p>
+      </section>
+
+      <section class="auth__panel">
+        <div class="auth__card">
+          <header class="auth__head">
+            <p class="eyebrow">WORKSPACE 登录</p>
+            <h2>进入管理控制台</h2>
+            <p class="muted">使用租户 Slug 与管理员账号登录。</p>
+          </header>
+
+          <form name="loginForm" novalidate ng-submit="vm.submit()">
+            <div class="field" ng-class="{'field--invalid': vm.fieldError('tenantSlug')}">
+              <label class="field__label" for="login-tenant">租户 Slug</label>
+              <input id="login-tenant" name="tenantSlug" class="input" type="text" ng-model="vm.credentials.tenantSlug"
+                     placeholder="demo" autocomplete="organization" spellcheck="false" autocapitalize="none" required>
+              <p class="field__error" ng-if="vm.fieldError('tenantSlug')" ng-bind="vm.fieldError('tenantSlug')"></p>
+            </div>
+
+            <div class="field" ng-class="{'field--invalid': vm.fieldError('email')}">
+              <label class="field__label" for="login-email">邮箱</label>
+              <input id="login-email" name="email" class="input" type="email" ng-model="vm.credentials.email"
+                     placeholder="admin@demo.local" autocomplete="username" spellcheck="false" required>
+              <p class="field__error" ng-if="vm.fieldError('email')" ng-bind="vm.fieldError('email')"></p>
+            </div>
+
+            <div class="field" ng-class="{'field--invalid': vm.fieldError('password')}">
+              <label class="field__label" for="login-password">密码</label>
+              <div class="input-wrap">
+                <input id="login-password" name="password" class="input" type="{{ vm.showPassword ? 'text' : 'password' }}"
+                       ng-model="vm.credentials.password" placeholder="••••••••" autocomplete="current-password" required>
+                <button type="button" class="input-affix" ng-click="vm.togglePassword()"
+                        aria-label="{{ vm.showPassword ? '隐藏密码' : '显示密码' }}" aria-pressed="{{ vm.showPassword }}"
+                        ng-bind="vm.showPassword ? '隐藏' : '显示'"></button>
+              </div>
+              <p class="field__error" ng-if="vm.fieldError('password')" ng-bind="vm.fieldError('password')"></p>
+            </div>
+
+            <div class="alert alert--danger" role="alert" ng-if="vm.error">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <span ng-bind="vm.error"></span>
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--block btn--lg" ng-disabled="vm.loading">
+              <span class="spinner" ng-if="vm.loading" aria-hidden="true"></span>
+              <span ng-bind="vm.loading ? '正在登录…' : '登录控制台'"></span>
+            </button>
+          </form>
+
+          <div class="demo-hint">
+            <span class="demo-hint__tag">演示账号</span>
+            <span>已预填 <code>demo</code> / <code>admin@demo.local</code> / <code>ChangeMe123!</code>，可直接登录体验。</span>
+          </div>
+
+          <p class="auth__note">登录凭据由服务端配置文件（如 <code>application.yml</code>）中的租户与管理员设置决定，可在部署时修改。</p>
+        </div>
+        <p class="auth__copyright">© ChatBetter · chat-better-ng</p>
+      </section>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl/dashboard.html">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">WORKSPACE OVERVIEW</p>
+        <h2 class="page-head__title" ng-bind="vm.greeting"></h2>
+        <p class="page-head__sub">这是知识库的运行概况。上传文档后，系统会自动切片并生成可引用的回答。</p>
+      </div>
+      <div class="page-head__actions">
+        <button type="button" class="btn btn--ghost" ng-click="vm.load()" ng-disabled="vm.loading">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          <span>刷新</span>
+        </button>
+        <a class="btn btn--primary" ng-href="#/documents">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-upload"></use></svg>
+          <span>上传知识文档</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="alert alert--danger" role="alert" ng-if="vm.error">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"></use></svg>
+      <span ng-bind="vm.error"></span>
+      <button type="button" class="alert__action" ng-click="vm.load()">重试</button>
+    </div>
+
+    <section class="stat-grid" aria-label="知识库统计">
+      <article class="stat-card stat-card--accent">
+        <div class="stat-card__top">
+          <span class="stat-card__label">文档总数</span>
+          <span class="stat-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
+        </div>
+        <p class="stat-card__value" ng-bind="vm.loading ? '—' : vm.stats.total"></p>
+        <p class="stat-card__meta" ng-bind="vm.loading ? '正在统计…' : ('覆盖 ' + vm.stats.categories + ' 个分类')"></p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-card__top">
+          <span class="stat-card__label">已就绪</span>
+          <span class="stat-card__icon stat-card__icon--success"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+        </div>
+        <p class="stat-card__value" ng-bind="vm.loading ? '—' : vm.stats.ready"></p>
+        <p class="stat-card__meta" ng-bind="vm.loading ? '正在统计…' : ('占全部文档 ' + vm.stats.readyPct + '%')"></p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-card__top">
+          <span class="stat-card__label">处理中 / 失败</span>
+          <span class="stat-card__icon stat-card__icon--warning"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+        </div>
+        <p class="stat-card__value" ng-bind="vm.loading ? '—' : vm.stats.processing"></p>
+        <p class="stat-card__meta" ng-bind="vm.loading ? '正在统计…' : ('失败 ' + vm.stats.failed + ' 份 · 待学习 ' + vm.stats.uploaded + ' 份')"></p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-card__top">
+          <span class="stat-card__label">知识切片</span>
+          <span class="stat-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span>
+        </div>
+        <p class="stat-card__value" ng-bind="vm.loading ? '—' : vm.stats.chunks"></p>
+        <p class="stat-card__meta" ng-bind="vm.loading ? '正在统计…' : ('来自 ' + vm.stats.ready + ' 份已就绪文档')"></p>
+      </article>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel panel--flush">
+        <header class="panel__head">
+          <div>
+            <h3>最近文档</h3>
+            <p class="muted">最新上传的 5 份知识文档</p>
+          </div>
+          <a class="link" ng-href="#/documents">查看全部 <span aria-hidden="true">→</span></a>
+        </header>
+
+        <div class="skeleton-block" ng-if="vm.loading" aria-hidden="true">
+          <span class="skeleton skeleton--row" ng-repeat="i in [1,2,3,4] track by $index"></span>
+        </div>
+
+        <div class="empty empty--compact" ng-if="!vm.loading && vm.recent.length === 0">
+          <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
+          <p class="empty__title">知识库还是空的</p>
+          <p class="empty__text">上传第一份文档，助手就能基于它回答访客的问题。</p>
+          <a class="btn btn--primary btn--sm" ng-href="#/documents">上传文档</a>
+        </div>
+
+        <div class="table-wrap" ng-if="!vm.loading && vm.recent.length">
+          <table class="table">
+            <caption class="visually-hidden">最近上传的知识文档</caption>
+            <thead>
+              <tr>
+                <th scope="col">文档</th>
+                <th scope="col" class="hide-sm">分类</th>
+                <th scope="col">状态</th>
+                <th scope="col" class="hide-sm">切片</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="doc in vm.recent track by doc.id">
+                <td>
+                  <div class="file-cell">
+                    <span class="file-tile" ng-class="'file-tile--' + (doc.fileName | fileExt)">{{ doc.fileName | fileExt }}</span>
+                    <div class="file-cell__meta">
+                      <a class="file-link" ng-href="#/documents/{{ doc.id }}" ng-bind="doc.fileName"></a>
+                      <span class="file-sub" ng-bind="doc.title || '未命名文档'"></span>
+                    </div>
+                  </div>
+                </td>
+                <td class="hide-sm" ng-bind="doc.category || '未分类'"></td>
+                <td><span class="pill" ng-class="'pill--' + (doc.status | statusTone)">{{ doc.status | statusLabel }}</span></td>
+                <td class="hide-sm mono" ng-bind="doc.chunkCount || 0"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel panel--flush">
+        <header class="panel__head">
+          <div>
+            <h3>最近学习任务</h3>
+            <p class="muted">后台解析与切片进度</p>
+          </div>
+          <span class="pill pill--muted" ng-if="vm.jobsLoading">加载中</span>
+        </header>
+
+        <div class="skeleton-block" ng-if="vm.jobsLoading" aria-hidden="true">
+          <span class="skeleton skeleton--row" ng-repeat="i in [1,2,3] track by $index"></span>
+        </div>
+
+        <div class="empty empty--compact" ng-if="!vm.jobsLoading && vm.jobs.length === 0 && !vm.jobsError">
+          <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span>
+          <p class="empty__title">还没有学习任务</p>
+          <p class="empty__text">在知识库中选中文档并点击「批量学习」即可开始。</p>
+        </div>
+
+        <div class="empty empty--compact" ng-if="!vm.jobsLoading && vm.jobsError">
+          <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+          <p class="empty__title">学习任务加载失败</p>
+          <p class="empty__text text-danger" ng-bind="vm.jobsError"></p>
+          <button type="button" class="btn btn--ghost btn--sm" ng-click="vm.load()">重试</button>
+        </div>
+
+        <ul class="job-list" ng-if="!vm.jobsLoading && vm.jobs.length">
+          <li class="job-row" ng-repeat="job in vm.jobs track by job.id">
+            <div class="job-row__top">
+              <span class="pill" ng-class="'pill--' + (job.status | statusTone:'job')">{{ job.status | statusLabel:'job' }}</span>
+              <span class="mono muted">#{{ job.id | shortId }}</span>
+              <span class="job-row__time" ng-bind="job.createdAt | dateTime"></span>
+            </div>
+            <div class="progress progress--sm" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                 aria-valuenow="{{ vm.jobPercent(job) }}" aria-label="学习任务进度">
+              <span class="progress__bar" ng-style="{'width': vm.jobPercent(job) + '%'}"></span>
+            </div>
+            <p class="job-row__meta">
+              <span ng-bind="(job.processed || 0) + ' / ' + (job.total || 0) + ' 已处理'"></span>
+              <span ng-if="job.failed"> · 失败 {{ job.failed }}</span>
+            </p>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="panel cta-panel">
+      <div class="cta-panel__text">
+        <p class="eyebrow">NEXT STEP</p>
+        <h3>让助手认识你的业务</h3>
+        <p class="muted">上传产品手册、FAQ 或内部规范，几秒钟内就能在调试台看到带引用的回答。</p>
+      </div>
+      <div class="cta-panel__actions">
+        <a class="btn btn--primary" ng-href="#/documents">上传知识文档</a>
+        <a class="btn btn--ghost" ng-href="#/playground">先去调试台</a>
+      </div>
+    </section>
+  </script>
+
+  <script type="text/ng-template" id="tpl/documents.html">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">KNOWLEDGE BASE</p>
+        <h2 class="page-head__title">知识库文档</h2>
+        <p class="page-head__sub">上传 PDF / Word / Markdown，系统会自动拆分章节并生成可检索的知识切片。</p>
+      </div>
+      <div class="page-head__actions">
+        <button type="button" class="btn btn--ghost" ng-click="vm.load()" ng-disabled="vm.loading">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          <span>刷新列表</span>
+        </button>
+        <a class="btn btn--primary" ng-href="#/playground">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chat"></use></svg>
+          <span>去调试台</span>
+        </a>
+      </div>
+    </div>
+
+    <section class="panel uploader-panel">
+      <header class="panel__head panel__head--tight">
+        <div>
+          <h3>上传文档</h3>
+          <p class="muted" ng-if="!vm.queue.length">支持拖拽批量上传，单次最多 20 个文件，单文件不超过 30 MB。</p>
+          <p class="muted" ng-if="vm.queue.length">
+            队列 {{ vm.queue.length }} 项 · 成功 {{ vm.countStatus('success') }} · 失败 {{ vm.countStatus('error') }}
+          </p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm" ng-if="vm.queue.length" ng-click="vm.clearFinished()"
+                ng-disabled="vm.uploading">清空已完成</button>
+      </header>
+
+      <div class="dropzone" cb-file-drop="vm.handleFiles(files)" cb-file-drop-disabled="vm.uploading"
+           role="button" tabindex="0" ng-click="vm.pickFiles()" ng-keydown="vm.onDropzoneKeydown($event)"
+           aria-describedby="dropzone-hint" aria-label="拖拽或选择文件上传">
+        <span class="dropzone__icon" aria-hidden="true"><svg class="icon"><use href="#i-upload"></use></svg></span>
+        <p class="dropzone__title">拖拽文件到这里，或 <span class="dropzone__choose">选择文件</span></p>
+        <p class="dropzone__hint" id="dropzone-hint">支持 .pdf .doc .docx .txt .md · 单文件 ≤ 30 MB · 单次最多 20 个</p>
+        <span class="dropzone__busy" ng-if="vm.uploading"><span class="spinner spinner--sm" aria-hidden="true"></span> 正在上传…</span>
+      </div>
+      <input id="doc-file-input" type="file" class="visually-hidden" multiple accept=".pdf,.doc,.docx,.txt,.md"
+             tabindex="-1" cb-file-select="vm.handleFiles(files)" aria-label="选择要上传的知识文档">
+
+      <div class="queue" ng-if="vm.queue.length">
+        <div class="queue__item" ng-repeat="item in vm.queue track by item.id" ng-class="'queue__item--' + item.status">
+          <span class="file-tile" ng-class="'file-tile--' + (item.name | fileExt)" aria-hidden="true">{{ item.name | fileExt }}</span>
+          <div class="queue__meta">
+            <p class="queue__name" ng-bind="item.name"></p>
+            <div class="progress progress--sm" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                 aria-valuenow="{{ item.progress }}" aria-label="上传进度">
+              <span class="progress__bar" ng-style="{'width': item.progress + '%'}"></span>
+            </div>
+            <p class="queue__status">
+              <span ng-if="item.status === 'waiting'" class="muted">等待上传 · {{ item.size | fileSize }}</span>
+              <span ng-if="item.status === 'uploading'">上传中 {{ item.progress }}%</span>
+              <span ng-if="item.status === 'success'" class="text-success">已上传 · {{ item.size | fileSize }}</span>
+              <span ng-if="item.status === 'error'" class="text-danger" ng-bind="item.error"></span>
+            </p>
+          </div>
+          <button type="button" class="icon-btn" ng-click="vm.removeQueueItem(item)"
+                  ng-disabled="item.status === 'uploading'" aria-label="从队列移除 {{ item.name }}">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel job-panel" ng-if="vm.job" aria-live="polite">
+      <header class="job-panel__head">
+        <div>
+          <p class="eyebrow">LEARNING JOB</p>
+          <h3>
+            学习任务
+            <span class="pill" ng-class="'pill--' + (vm.job.status | statusTone:'job')">{{ vm.job.status | statusLabel:'job' }}</span>
+          </h3>
+        </div>
+        <button type="button" class="icon-btn" ng-click="vm.dismissJob()" aria-label="关闭学习任务面板">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+      <div class="progress progress--lg" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+           aria-valuenow="{{ vm.jobPercent() }}" aria-label="学习任务进度">
+        <span class="progress__bar" ng-style="{'width': vm.jobPercent() + '%'}"></span>
+      </div>
+      <div class="job-panel__meta">
+        <span><b ng-bind="vm.job.processed || 0"></b> / <span ng-bind="vm.job.total || 0"></span> 已处理</span>
+        <span ng-if="vm.job.failed" class="text-danger">失败 {{ vm.job.failed }}</span>
+        <span class="mono muted" ng-if="vm.job.id">#{{ vm.job.id | shortId }}</span>
+        <span class="muted" ng-if="vm.jobPolling"><span class="spinner spinner--xs" aria-hidden="true"></span> 每 1.5 秒刷新…</span>
+      </div>
+      <p class="job-panel__error" ng-if="vm.jobError" ng-bind="vm.jobError"></p>
+      <p class="job-panel__error" ng-if="!vm.jobError && vm.job.errorMessage" ng-bind="vm.job.errorMessage"></p>
+    </section>
+
+    <div class="alert alert--danger" role="alert" ng-if="vm.error">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"></use></svg>
+      <span ng-bind="vm.error"></span>
+      <button type="button" class="alert__action" ng-click="vm.load()">重试</button>
+    </div>
+
+    <section class="panel panel--flush docs-panel">
+      <div class="table-toolbar">
+        <div class="search">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input type="search" ng-model="vm.filters.q" ng-change="vm.onSearch()"
+                 ng-model-options="{ debounce: 350 }" placeholder="搜索文件名、标题…" aria-label="搜索文档">
+          <button type="button" class="search__clear" ng-if="vm.filters.q" ng-click="vm.clearSearch()" aria-label="清除搜索">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <label class="select-inline">
+          <span>状态</span>
+          <select ng-model="vm.filters.status" ng-change="vm.onStatusChange()" aria-label="按状态筛选文档">
+            <option value="">全部</option>
+            <option value="UPLOADED">待学习</option>
+            <option value="PROCESSING">处理中</option>
+            <option value="READY">已就绪</option>
+            <option value="FAILED">失败</option>
+          </select>
+        </label>
+        <label class="select-inline select-inline--size">
+          <span>每页</span>
+          <select ng-model="vm.size" ng-change="vm.changeSize()" aria-label="每页显示数量">
+            <option ng-repeat="s in vm.pageSizes" ng-value="s">{{ s }}</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="bulkbar" ng-class="{ 'bulkbar--active': vm.selectedCount > 0 }">
+        <div class="bulkbar__info">
+          <span><b ng-bind="vm.selectedCount"></b> 份已选</span>
+          <span class="muted" ng-if="vm.selectedCount > vm.eligibleCount()">其中 {{ vm.selectedCount - vm.eligibleCount() }} 份处理中，将被跳过</span>
+        </div>
+        <div class="bulkbar__actions">
+          <button type="button" class="btn btn--primary btn--sm" ng-click="vm.startLearn()"
+                  ng-disabled="!vm.canBatchLearn()" title="{{ vm.batchLearnHint() }}">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-spark"></use></svg>
+            <span ng-bind="vm.learning ? '正在启动…' : '批量学习'"></span>
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" ng-if="vm.selectedCount" ng-click="vm.clearSelection()">取消选择</button>
+        </div>
+      </div>
+
+      <div class="skeleton-block" ng-if="vm.loading && !vm.docs.length" aria-hidden="true">
+        <span class="skeleton skeleton--row" ng-repeat="i in [1,2,3,4,5] track by $index"></span>
+      </div>
+
+      <div class="empty" ng-if="!vm.loading && !vm.docs.length && vm.hasFilters()">
+        <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+        <p class="empty__title">没有匹配的文档</p>
+        <p class="empty__text">换个关键词或清除筛选条件再试试。</p>
+        <button type="button" class="btn btn--ghost btn--sm" ng-click="vm.clearFilters()">清除筛选</button>
+      </div>
+
+      <div class="empty" ng-if="!vm.loading && !vm.docs.length && !vm.hasFilters()">
+        <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
+        <p class="empty__title">还没有上传任何文档</p>
+        <p class="empty__text">拖拽文件到上方的上传区域，开始构建你的知识库。</p>
+        <button type="button" class="btn btn--primary btn--sm" ng-click="vm.pickFiles()">选择文件上传</button>
+      </div>
+
+      <div class="table-wrap" ng-if="vm.docs.length" ng-class="{ 'is-refreshing': vm.loading }">
+        <table class="table table--docs">
+          <caption class="visually-hidden">知识库文档列表</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="cell-check">
+                <input type="checkbox" ng-checked="vm.allSelected" ng-click="vm.toggleAll()"
+                       ng-disabled="!vm.docs.length" aria-label="全选当前页文档">
+              </th>
+              <th scope="col">文档</th>
+              <th scope="col" class="hide-md">分类</th>
+              <th scope="col">状态</th>
+              <th scope="col" class="hide-sm">章节 / 切片</th>
+              <th scope="col" class="hide-sm">大小</th>
+              <th scope="col" class="hide-md">上传时间</th>
+              <th scope="col" class="cell-actions">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="doc in vm.docs track by doc.id" ng-class="{ 'is-selected': vm.isSelected(doc.id) }">
+              <td class="cell-check">
+                <input type="checkbox" ng-checked="vm.isSelected(doc.id)" ng-click="vm.toggleSelect(doc)"
+                       aria-label="选择 {{ doc.fileName }}">
+              </td>
+              <td>
+                <div class="file-cell">
+                  <span class="file-tile" ng-class="'file-tile--' + (doc.fileName | fileExt)" aria-hidden="true">{{ doc.fileName | fileExt }}</span>
+                  <div class="file-cell__meta">
+                    <a class="file-link" ng-href="#/documents/{{ doc.id }}" ng-bind="doc.fileName"></a>
+                    <span class="file-sub" ng-bind="doc.title || '未命名文档'"></span>
+                  </div>
+                </div>
+              </td>
+              <td class="hide-md" ng-bind="doc.category || '未分类'"></td>
+              <td><span class="pill" ng-class="'pill--' + (doc.status | statusTone)">{{ doc.status | statusLabel }}</span></td>
+              <td class="hide-sm">
+                <span class="mono" ng-bind="doc.chapterCount || 0"></span> 章 ·
+                <span class="mono" ng-bind="doc.chunkCount || 0"></span> 片
+              </td>
+              <td class="hide-sm mono" ng-bind="doc.sizeBytes | fileSize"></td>
+              <td class="hide-md" ng-bind="doc.createdAt | dateTime"></td>
+              <td class="cell-actions">
+                <a class="btn btn--ghost btn--xs" ng-href="#/documents/{{ doc.id }}">
+                  <svg class="icon icon--xs" aria-hidden="true"><use href="#i-eye"></use></svg>
+                  <span>查看</span>
+                </a>
+                <button type="button" class="btn btn--danger-ghost btn--xs" ng-click="vm.remove(doc)"
+                        ng-disabled="vm.deletingId === doc.id">
+                  <span class="spinner spinner--xs" ng-if="vm.deletingId === doc.id" aria-hidden="true"></span>
+                  <svg class="icon icon--xs" ng-if="vm.deletingId !== doc.id" aria-hidden="true"><use href="#i-trash"></use></svg>
+                  <span>删除</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="table-foot" ng-if="vm.total > 0">
+        <p>共 <b ng-bind="vm.total"></b> 份文档 · 第 <b ng-bind="vm.page + 1"></b> / <b ng-bind="vm.totalPages"></b> 页</p>
+        <div class="pager">
+          <button type="button" class="pager__btn" ng-click="vm.changePage(-1)"
+                  ng-disabled="vm.page === 0 || vm.loading" aria-label="上一页">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+          </button>
+          <span class="pager__label" ng-bind="(vm.page + 1) + ' / ' + vm.totalPages"></span>
+          <button type="button" class="pager__btn" ng-click="vm.changePage(1)"
+                  ng-disabled="vm.page >= vm.totalPages - 1 || vm.loading" aria-label="下一页">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+      </footer>
+    </section>
+  </script>
+
+  <script type="text/ng-template" id="tpl/document-detail.html">
+    <a class="back-link" ng-href="#/documents">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+      <span>返回知识库</span>
+    </a>
+
+    <div class="alert alert--danger" role="alert" ng-if="vm.error">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"></use></svg>
+      <span ng-bind="vm.error"></span>
+      <button type="button" class="alert__action" ng-click="vm.load()">重试</button>
+    </div>
+
+    <div class="skeleton-block" ng-if="vm.loading" aria-hidden="true">
+      <span class="skeleton skeleton--hero"></span>
+      <span class="skeleton skeleton--row" ng-repeat="i in [1,2,3] track by $index"></span>
+    </div>
+
+    <div ng-if="!vm.loading && vm.document">
+      <section class="detail-head panel">
+        <div class="detail-head__main">
+          <span class="file-tile file-tile--lg" ng-class="'file-tile--' + (vm.document.fileName | fileExt)" aria-hidden="true">{{ vm.document.fileName | fileExt }}</span>
+          <div class="detail-head__titles">
+            <p class="eyebrow">知识文档</p>
+            <h2 ng-bind="vm.document.title || vm.document.fileName"></h2>
+            <p class="detail-head__file mono" ng-bind="vm.document.fileName"></p>
+          </div>
+        </div>
+        <div class="detail-head__actions">
+          <span class="pill pill--lg" ng-class="'pill--' + (vm.document.status | statusTone)">{{ vm.document.status | statusLabel }}</span>
+          <button type="button" class="btn btn--ghost" ng-click="vm.load()" ng-disabled="vm.loading">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-refresh"></use></svg>
+            <span>刷新</span>
+          </button>
+          <button type="button" class="btn btn--primary" ng-click="vm.startLearn()"
+                  ng-if="vm.canLearn()" ng-disabled="vm.learning">
+            <span class="spinner" ng-if="vm.learning" aria-hidden="true"></span>
+            <svg class="icon icon--sm" ng-if="!vm.learning" aria-hidden="true"><use href="#i-spark"></use></svg>
+            <span ng-bind="vm.learning ? '学习进行中…' : (vm.document.status === 'FAILED' ? '重新学习' : '开始学习')"></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel learn-progress" ng-if="vm.learnJob" aria-live="polite">
+        <div class="learn-progress__head">
+          <div>
+            <h3>学习任务 <span class="pill" ng-class="'pill--' + (vm.learnJob.status | statusTone:'job')">{{ vm.learnJob.status | statusLabel:'job' }}</span></h3>
+            <p class="muted" ng-if="vm.learnJob.status === 'QUEUED' || vm.learnJob.status === 'RUNNING'">正在解析文档、生成摘要与切片，完成后本页会自动刷新。</p>
+            <p class="muted" ng-if="vm.learnJob.status === 'COMPLETED'">学习完成，文档已可用于回答。</p>
+            <p class="muted" ng-if="vm.learnJob.status === 'PARTIAL'">部分内容处理失败，请检查文档内容后重试。</p>
+            <p class="muted" ng-if="vm.learnJob.status === 'FAILED'">学习失败，可查看文档错误信息后重新学习。</p>
+          </div>
+          <button type="button" class="icon-btn" ng-click="vm.dismissLearnJob()" aria-label="关闭学习进度">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="progress progress--lg" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="{{ vm.learnPercent() }}" aria-label="学习进度">
+          <span class="progress__bar" ng-style="{'width': vm.learnPercent() + '%'}"></span>
+        </div>
+        <p class="job-panel__meta">
+          <span ng-bind="(vm.learnJob.processed || 0) + ' / ' + (vm.learnJob.total || 0) + ' 已处理'"></span>
+          <span class="muted" ng-if="vm.learnPolling"><span class="spinner spinner--xs" aria-hidden="true"></span> 每 1.5 秒刷新…</span>
+        </p>
+        <p class="text-danger" ng-if="vm.learnJob.errorMessage" ng-bind="vm.learnJob.errorMessage"></p>
+      </section>
+
+      <div class="detail-grid">
+        <section class="panel">
+          <header class="panel__head panel__head--tight">
+            <div>
+              <h3>文档摘要</h3>
+              <p class="muted">由系统在学习阶段自动生成</p>
+            </div>
+          </header>
+          <p class="summary" ng-bind="vm.document.summary || '暂无摘要。上传并完成学习后，系统会自动生成摘要。'"></p>
+
+          <div class="alert alert--danger" role="alert" ng-if="vm.document.status === 'FAILED'">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <span ng-bind="vm.document.errorMessage || '学习失败，请重试。'"></span>
+          </div>
+
+          <dl class="meta-grid">
+            <div><dt>分类</dt><dd ng-bind="vm.document.category || '未分类'"></dd></div>
+            <div><dt>文件大小</dt><dd class="mono" ng-bind="vm.document.sizeBytes | fileSize"></dd></div>
+            <div><dt>内容类型</dt><dd class="mono" ng-bind="vm.document.contentType || '未知'"></dd></div>
+            <div><dt>章节数</dt><dd class="mono" ng-bind="vm.document.chapterCount || 0"></dd></div>
+            <div><dt>知识切片</dt><dd class="mono" ng-bind="vm.document.chunkCount || 0"></dd></div>
+            <div><dt>上传时间</dt><dd ng-bind="vm.document.createdAt | dateTime"></dd></div>
+            <div><dt>学习完成</dt><dd ng-bind="vm.document.learnedAt ? (vm.document.learnedAt | dateTime) : '尚未学习'"></dd></div>
+            <div><dt>文档 ID</dt><dd class="mono" ng-bind="vm.document.id"></dd></div>
+          </dl>
+        </section>
+
+        <section class="panel">
+          <header class="panel__head panel__head--tight">
+            <div>
+              <h3>章节目录</h3>
+              <p class="muted">共 {{ vm.chapters.length }} 个章节</p>
+            </div>
+          </header>
+
+          <div class="accordion" ng-if="vm.chapters.length">
+            <article class="acc" ng-repeat="ch in vm.chapters track by ch.id">
+              <button type="button" class="acc__head" ng-click="vm.toggleChapter(ch.id)"
+                      aria-expanded="{{ vm.openChapter === ch.id ? 'true' : 'false' }}"
+                      aria-controls="chapter-body-{{ ch.id }}">
+                <span class="acc__ordinal" ng-bind="ch.ordinal"></span>
+                <span class="acc__title" ng-bind="ch.title || '未命名章节'"></span>
+                <svg class="icon icon--sm acc__chevron" ng-class="{ 'is-open': vm.openChapter === ch.id }" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </button>
+              <div class="acc__body" id="chapter-body-{{ ch.id }}" ng-if="vm.openChapter === ch.id">
+                <p ng-bind="ch.summary || '本章节暂无摘要。'"></p>
+              </div>
+            </article>
+          </div>
+
+          <div class="empty empty--compact" ng-if="!vm.chapters.length">
+            <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span>
+            <p class="empty__title">还没有章节</p>
+            <p class="empty__text" ng-if="vm.document.status === 'UPLOADED'">点击右上角「开始学习」，系统会自动拆分章节并生成摘要。</p>
+            <p class="empty__text" ng-if="vm.document.status === 'PROCESSING'">文档正在处理中，完成后章节会出现在这里。</p>
+            <p class="empty__text" ng-if="vm.document.status === 'READY'">该文档没有可展示的章节。</p>
+            <p class="empty__text" ng-if="vm.document.status === 'FAILED'">学习失败，修复问题后重新学习即可生成章节。</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl/playground.html">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">PLAYGROUND</p>
+        <h2 class="page-head__title">调试台</h2>
+        <p class="page-head__sub">以访客身份测试嵌入助手：真实调用公开接口，回答会附带知识库引用。</p>
+      </div>
+      <div class="page-head__actions">
+        <a class="btn btn--ghost" ng-href="#/settings">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-sliders"></use></svg>
+          <span>嵌入设置</span>
+        </a>
+        <button type="button" class="btn btn--ghost" ng-click="vm.clear()" ng-disabled="vm.streaming || !vm.messages.length">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          <span>清空对话</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="alert alert--danger" role="alert" ng-if="vm.error">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"></use></svg>
+      <span ng-bind="vm.error"></span>
+      <button type="button" class="alert__action" ng-click="vm.load()">重试</button>
+    </div>
+
+    <div class="playground">
+      <section class="chat-shell">
+        <header class="chat-head">
+          <span class="chat-head__avatar" ng-style="{ background: vm.widget.primaryColor || '#4f46e5', color: vm.previewInk || '#fff' }" aria-hidden="true">
+            <svg class="icon"><use href="#i-spark"></use></svg>
+          </span>
+          <div class="chat-head__meta">
+            <strong ng-bind="vm.widget.title || '嵌入助手'"></strong>
+            <span class="muted">
+              <span ng-if="vm.publicKey">公开密钥 <code ng-bind="vm.maskedKey"></code></span>
+              <span ng-if="!vm.publicKey">尚未获取公开密钥</span>
+            </span>
+          </div>
+          <div class="chat-head__actions">
+            <button type="button" class="btn btn--ghost btn--sm" ng-click="vm.stop()" ng-disabled="!vm.streaming">
+              <svg class="icon icon--xs" aria-hidden="true"><use href="#i-stop"></use></svg>
+              <span>停止</span>
+            </button>
+            <button type="button" class="btn btn--ghost btn--sm" ng-click="vm.newSession()" ng-disabled="vm.streaming">
+              <svg class="icon icon--xs" aria-hidden="true"><use href="#i-refresh"></use></svg>
+              <span>新会话</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="chat-body" id="chat-scroll">
+          <div class="chat-loading" ng-if="vm.loading">
+            <span class="spinner" aria-hidden="true"></span>
+            <p>正在读取租户配置…</p>
+          </div>
+
+          <div class="chat-empty chat-empty--warn" ng-if="!vm.loading && !vm.publicKey && !vm.error">
+            <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg></span>
+            <p class="empty__title">还没有可用的公开密钥</p>
+            <p class="empty__text">请先在「嵌入设置」中确认租户已生成公开密钥，或轮换一次密钥后再来调试。</p>
+            <a class="btn btn--primary btn--sm" ng-href="#/settings">前往嵌入设置</a>
+          </div>
+
+          <div class="chat-thread" ng-if="!vm.loading && vm.publicKey">
+            <div class="msg" ng-repeat="m in vm.messages track by m.id" ng-class="'msg--' + m.role">
+              <span class="msg__avatar" ng-if="m.role === 'assistant'" aria-hidden="true">AI</span>
+              <div class="msg__body">
+                <div class="bubble" ng-class="{ 'bubble--error': m.error, 'bubble--pending': m.pending && !m.text }">
+                  <span class="bubble__text" ng-bind="m.text"></span>
+                  <span class="bubble__caret" ng-if="m.pending && m.text" aria-hidden="true"></span>
+                  <span class="bubble__stopped" ng-if="m.stopped">已停止生成</span>
+                </div>
+
+                <div class="sources" ng-if="m.role === 'assistant' && m.sources && m.sources.length">
+                  <p class="sources__label">
+                    <svg class="icon icon--xs" aria-hidden="true"><use href="#i-layers"></use></svg>
+                    引用来源 · {{ m.sources.length }}
+                  </p>
+                  <article class="source-card" ng-repeat="s in m.sources track by $index">
+                    <div class="source-card__head">
+                      <span class="source-card__title" ng-bind="s.documentTitle || '知识文档'"></span>
+                      <span class="source-card__score" title="相关度评分">{{ (s.score || 0) | number:2 }}</span>
+                    </div>
+                    <p class="source-card__chapter" ng-if="s.chapterTitle" ng-bind="s.chapterTitle"></p>
+                    <p class="source-card__snippet" ng-bind="s.snippet || '未提供内容片段'"></p>
+                    <a class="source-card__link" ng-if="s.documentId" ng-href="#/documents/{{ s.documentId }}">查看文档 <span aria-hidden="true">→</span></a>
+                  </article>
+                </div>
+
+                <p class="msg__error" ng-if="m.error" ng-bind="m.error"></p>
+                <p class="msg__note" ng-if="m.role === 'assistant' && !m.welcome && !m.pending && !m.error && m.text && (!m.sources || !m.sources.length)">
+                  未引用知识库片段，回答来自模型自身知识。
+                </p>
+              </div>
+            </div>
+
+            <div class="typing" ng-if="vm.typing" aria-live="polite">
+              <span class="typing__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>正在检索知识库并生成回答…</span>
+            </div>
+
+            <div class="chat-starters" ng-if="vm.showSuggestions()">
+              <p class="chat-starters__label">试试这样问</p>
+              <button type="button" class="chip" ng-repeat="q in vm.suggestions track by $index"
+                      ng-click="vm.useSuggestion(q)" ng-bind="q"></button>
+            </div>
+          </div>
+        </div>
+
+        <form class="composer" ng-submit="vm.send()">
+          <label class="visually-hidden" for="chat-input">输入测试问题</label>
+          <textarea id="chat-input" class="composer__input" ng-model="vm.input" rows="2" maxlength="2000"
+                    ng-keydown="vm.onKeydown($event)" ng-disabled="!vm.publicKey"
+                    placeholder="输入问题，测试知识库回答…（Enter 发送，Shift + Enter 换行）"></textarea>
+          <div class="composer__bar">
+            <span class="composer__hint">
+              <span ng-bind="(vm.input || '').length"></span> / 2000 字
+              <span class="composer__dot" aria-hidden="true"></span>
+              {{ vm.streaming ? '正在生成…' : '流式响应' }}
+            </span>
+            <button type="submit" class="btn btn--primary" ng-disabled="vm.streaming || !vm.trimmedInput()">
+              <span class="spinner" ng-if="vm.streaming" aria-hidden="true"></span>
+              <svg class="icon icon--sm" ng-if="!vm.streaming" aria-hidden="true"><use href="#i-send"></use></svg>
+              <span>{{ vm.streaming ? '生成中' : '发送' }}</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="playground__aside">
+        <section class="panel">
+          <h3>关于调试台</h3>
+          <p class="muted">调试台直接调用公开嵌入接口，与网站上的挂件行为一致：</p>
+          <ul class="info-list">
+            <li>优先使用 SSE 流式响应，失败时自动回退到非流式接口。</li>
+            <li>回答附带引用片段与相关度评分，可跳转查看原文档。</li>
+            <li>单条消息最长 2,000 字，接口有频率限制。</li>
+          </ul>
+        </section>
+
+        <section class="panel">
+          <h3>本次会话</h3>
+          <dl class="kv">
+            <div><dt>消息数</dt><dd ng-bind="vm.messages.length"></dd></div>
+            <div><dt>会话 ID</dt><dd class="mono" ng-bind="vm.sessionId ? (vm.sessionId | shortId) : '尚未建立'"></dd></div>
+            <div><dt>访客 ID</dt><dd class="mono" ng-bind="vm.visitorId | shortId"></dd></div>
+            <div><dt>最近耗时</dt><dd ng-bind="vm.lastElapsed !== null ? (vm.lastElapsed + ' ms') : '—'"></dd></div>
+          </dl>
+          <button type="button" class="btn btn--ghost btn--sm btn--block" ng-click="vm.newSession()" ng-disabled="vm.streaming">
+            开启新会话
+          </button>
+        </section>
+
+        <section class="panel panel--tip">
+          <h3>提示</h3>
+          <p class="muted">如果回答引用了错误的文档，请回到知识库检查文档的分章与摘要质量，必要时重新学习。</p>
+          <a class="link" ng-href="#/documents">前往知识库 <span aria-hidden="true">→</span></a>
+        </section>
+      </aside>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl/settings.html">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">EMBED SETTINGS</p>
+        <h2 class="page-head__title">嵌入设置</h2>
+        <p class="page-head__sub">配置网站挂件的外观与来源限制，并复制嵌入代码到你的页面。</p>
+      </div>
+      <div class="page-head__actions">
+        <a class="btn btn--ghost" ng-href="#/playground">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chat"></use></svg>
+          <span>在调试台预览</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="alert alert--danger" role="alert" ng-if="vm.error">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"></use></svg>
+      <span ng-bind="vm.error"></span>
+      <button type="button" class="alert__action" ng-click="vm.load()">重试</button>
+    </div>
+
+    <div class="skeleton-block" ng-if="vm.loading" aria-hidden="true">
+      <span class="skeleton skeleton--hero"></span>
+      <span class="skeleton skeleton--row" ng-repeat="i in [1,2,3] track by $index"></span>
+    </div>
+
+    <div class="settings-grid" ng-if="!vm.loading && vm.widget">
+      <div class="settings-main">
+        <section class="panel">
+          <header class="panel__head panel__head--tight">
+            <div>
+              <h3>挂件外观与行为</h3>
+              <p class="muted">修改后将应用于所有嵌入页面，保存后立即生效。</p>
+            </div>
+          </header>
+
+          <form name="widgetForm" novalidate ng-submit="vm.save()">
+            <div class="form-grid">
+              <div class="field field--full" ng-class="{ 'field--invalid': vm.errors.title }">
+                <label class="field__label" for="setting-title">组件标题</label>
+                <input id="setting-title" class="input" type="text" name="title" ng-model="vm.widget.title"
+                       maxlength="120" placeholder="例如：产品助手" required>
+                <p class="field__hint">显示在挂件头部，也会出现在嵌入配置中。</p>
+                <p class="field__error" ng-if="vm.errors.title" ng-bind="vm.errors.title"></p>
+              </div>
+
+              <div class="field field--full" ng-class="{ 'field--invalid': vm.errors.welcomeMessage }">
+                <label class="field__label" for="setting-welcome">欢迎语</label>
+                <textarea id="setting-welcome" class="input" name="welcomeMessage" rows="3" ng-model="vm.widget.welcomeMessage"
+                          maxlength="1000" placeholder="例如：你好！关于产品的问题都可以问我。" required></textarea>
+                <p class="field__hint">访客打开挂件时看到的第一句话。{{ (vm.widget.welcomeMessage || '').length }} / 1000</p>
+                <p class="field__error" ng-if="vm.errors.welcomeMessage" ng-bind="vm.errors.welcomeMessage"></p>
+              </div>
+
+              <div class="field" ng-class="{ 'field--invalid': vm.errors.primaryColor }">
+                <span class="field__label">主色调</span>
+                <div class="color-row">
+                  <input type="color" class="color-input" ng-model="vm.widget.primaryColor" ng-change="vm.onColorPick()" aria-label="选择主色调">
+                  <input type="text" class="input input--mono" ng-model="vm.colorText" ng-change="vm.onColorText()"
+                         maxlength="7" spellcheck="false" placeholder="#4f46e5" aria-label="主色调十六进制值">
+                </div>
+                <div class="swatches" role="group" aria-label="预设颜色">
+                  <button type="button" class="swatch" ng-repeat="c in vm.colors" ng-style="{ background: c }"
+                          ng-click="vm.setColor(c)" ng-class="{ 'is-active': vm.widget.primaryColor === c }"
+                          aria-label="使用颜色 {{ c }}"></button>
+                </div>
+                <p class="field__error" ng-if="vm.errors.primaryColor" ng-bind="vm.errors.primaryColor"></p>
+              </div>
+
+              <div class="field">
+                <span class="field__label">挂件位置</span>
+                <div class="choice-row">
+                  <label class="choice" ng-class="{ 'is-active': vm.widget.position === 'BOTTOM_RIGHT' }">
+                    <input type="radio" name="widget-position" ng-model="vm.widget.position" value="BOTTOM_RIGHT">
+                    <span class="choice__diagram choice__diagram--right" aria-hidden="true"><span class="choice__dot"></span></span>
+                    <span class="choice__text">右下角</span>
+                  </label>
+                  <label class="choice" ng-class="{ 'is-active': vm.widget.position === 'BOTTOM_LEFT' }">
+                    <input type="radio" name="widget-position" ng-model="vm.widget.position" value="BOTTOM_LEFT">
+                    <span class="choice__diagram choice__diagram--left" aria-hidden="true"><span class="choice__dot"></span></span>
+                    <span class="choice__text">左下角</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field field--full" ng-class="{ 'field--invalid': vm.errors.origins }">
+                <label class="field__label" for="setting-origins">允许的来源（每行一个）</label>
+                <textarea id="setting-origins" class="input input--mono input--sm" name="origins" rows="4"
+                          ng-model="vm.originsText" ng-change="vm.onOriginsChange()"
+                          placeholder="https://example.com&#10;http://localhost:3000" spellcheck="false"></textarea>
+                <p class="field__hint">留空表示不限制来源（不推荐）；填写后仅这些站点可以调用嵌入接口。</p>
+                <div class="alert alert--warning" ng-if="vm.hasWildcard">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"></use></svg>
+                  <span><code>*</code> 会关闭来源保护，任何网站都能使用你的公开密钥调用接口，存在被滥用的风险。</span>
+                </div>
+                <p class="field__error" ng-if="vm.errors.origins" ng-bind="vm.errors.origins"></p>
+              </div>
+            </div>
+
+            <div class="alert alert--danger" role="alert" ng-if="vm.saveError">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <span ng-bind="vm.saveError"></span>
+            </div>
+
+            <footer class="form-actions">
+              <span class="muted form-actions__state" ng-if="vm.isDirty()">有未保存的修改</span>
+              <span class="muted form-actions__state" ng-if="!vm.isDirty() && vm.savedOnce">所有修改已保存</span>
+              <button type="button" class="btn btn--ghost" ng-click="vm.reset()" ng-disabled="vm.saving || !vm.isDirty()">撤销修改</button>
+              <button type="submit" class="btn btn--primary" ng-disabled="vm.saving">
+                <span class="spinner" ng-if="vm.saving" aria-hidden="true"></span>
+                <span ng-bind="vm.saving ? '保存中…' : '保存设置'"></span>
+              </button>
+            </footer>
+          </form>
+        </section>
+
+        <section class="panel">
+          <header class="panel__head panel__head--tight">
+            <div>
+              <h3>实时预览</h3>
+              <p class="muted">仅示意挂件展开后的效果，实际交互请在调试台体验。</p>
+            </div>
+          </header>
+
+          <div class="preview" ng-class="{ 'preview--left': vm.widget.position === 'BOTTOM_LEFT' }">
+            <div class="preview__chrome" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <span class="preview__url">https://your-site.example</span>
+            </div>
+            <div class="preview__stage">
+              <div class="preview__mock" aria-hidden="true">
+                <span class="preview__line preview__line--lg"></span>
+                <span class="preview__line"></span>
+                <span class="preview__line preview__line--sm"></span>
+              </div>
+              <div class="preview-widget">
+                <div class="preview-widget__panel">
+                  <header class="preview-widget__head" ng-style="{ background: vm.widget.primaryColor, color: vm.previewInk }">
+                    <span ng-bind="vm.widget.title || 'ChatBetter 助手'"></span>
+                    <span class="preview-widget__status" aria-hidden="true"></span>
+                  </header>
+                  <div class="preview-widget__body">
+                    <p class="preview-widget__msg" ng-style="{ 'border-left-color': vm.widget.primaryColor }"
+                       ng-bind="vm.widget.welcomeMessage || '你好！我可以帮你查找知识库中的答案。'"></p>
+                    <div class="preview-widget__input" aria-hidden="true">输入问题…</div>
+                  </div>
+                </div>
+                <div class="preview-widget__bubble" ng-style="{ background: vm.widget.primaryColor, color: vm.previewInk }" aria-hidden="true">
+                  <svg class="icon"><use href="#i-chat"></use></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="settings-side">
+        <section class="panel">
+          <header class="panel__head panel__head--tight">
+            <div>
+              <h3>公开密钥</h3>
+              <p class="muted">用于识别租户，会出现在网页源码中。</p>
+            </div>
+            <svg class="icon panel__icon" aria-hidden="true"><use href="#i-key"></use></svg>
+          </header>
+
+          <div class="key-box">
+            <code ng-bind="vm.publicKey || '尚未生成'"></code>
+            <button type="button" class="btn btn--ghost btn--xs" ng-click="vm.copyKey()" ng-disabled="!vm.publicKey">
+              <svg class="icon icon--xs" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <p class="field__hint">公开密钥只用于识别租户，不授予任何管理权限。若怀疑泄露，可立即轮换。</p>
+          <button type="button" class="btn btn--danger-ghost btn--sm" ng-click="vm.rotateKey()" ng-disabled="vm.rotating">
+            <span class="spinner spinner--xs" ng-if="vm.rotating" aria-hidden="true"></span>
+            <svg class="icon icon--xs" ng-if="!vm.rotating" aria-hidden="true"><use href="#i-refresh"></use></svg>
+            <span>轮换密钥</span>
+          </button>
+        </section>
+
+        <section class="panel">
+          <header class="panel__head panel__head--tight">
+            <div>
+              <h3>嵌入代码</h3>
+              <p class="muted">粘贴到页面 &lt;head&gt; 或 &lt;body&gt; 末尾。</p>
+            </div>
+          </header>
+          <div class="codeblock">
+            <div class="codeblock__head">
+              <span class="mono">embed snippet</span>
+              <button type="button" class="btn btn--ghost btn--xs" ng-click="vm.copySnippet()">
+                <svg class="icon icon--xs" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <span>复制</span>
+              </button>
+            </div>
+            <pre><code ng-bind="vm.embedSnippet"></code></pre>
+          </div>
+          <p class="field__hint">密钥轮换后需要同步更新 <code>data-key</code>，否则旧代码会失效。</p>
+        </section>
+
+        <section class="panel">
+          <header class="panel__head panel__head--tight">
+            <div>
+              <h3>AI 模型</h3>
+              <p class="muted">由服务端配置，只读。</p>
+            </div>
+            <svg class="icon panel__icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+          </header>
+          <dl class="kv">
+            <div><dt>对话模型</dt><dd class="mono" ng-bind="vm.ai.chatModel || '—'"></dd></div>
+            <div><dt>向量模型</dt><dd class="mono" ng-bind="vm.ai.embeddingModel || '—'"></dd></div>
+            <div>
+              <dt>服务状态</dt>
+              <dd><span class="pill" ng-class="vm.ai.enabled ? 'pill--success' : 'pill--muted'">{{ vm.ai.enabled ? '已启用' : '已停用' }}</span></dd>
+            </div>
+          </dl>
+          <p class="field__hint">如需更换模型，请修改服务端配置并重启服务。</p>
+        </section>
+
+        <section class="panel">
+          <header class="panel__head panel__head--tight">
+            <div>
+              <h3>租户信息</h3>
+              <p class="muted">当前登录的工作区。</p>
+            </div>
+          </header>
+          <dl class="kv">
+            <div><dt>名称</dt><dd ng-bind="vm.tenant.name || '—'"></dd></div>
+            <div><dt>Slug</dt><dd class="mono" ng-bind="vm.tenant.slug || '—'"></dd></div>
+            <div><dt>租户 ID</dt><dd class="mono" ng-bind="vm.tenant.id || '—'"></dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </script>
+
+  <!-- ============ App shell ============ -->
+
+  <button type="button" class="skip-link" ng-click="shell.skipToContent()">跳到主要内容</button>
+
+  <div class="app" ng-class="{ 'app--bare': !shell.visible, 'app--drawer': shell.drawerOpen }" ng-cloak>
+    <aside class="sidebar" ng-if="shell.visible" ng-class="{ 'sidebar--open': shell.drawerOpen }" aria-label="主导航">
+      <div class="sidebar__brand">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span>
+        <span class="sidebar__brand-text">
+          <span class="brand-name brand-name--light">ChatBetter</span>
+          <span class="brand-sub">Admin Console</span>
+        </span>
+        <button type="button" class="icon-btn icon-btn--sidebar sidebar__close" ng-click="shell.closeDrawer()" aria-label="关闭导航">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="sidebar__workspace">
+        <span class="sidebar__workspace-dot" aria-hidden="true"></span>
+        <span ng-bind="shell.tenant.name || 'ChatBetter 工作区'"></span>
+      </div>
+
+      <nav class="nav" aria-label="功能导航">
+        <a class="nav__item" ng-class="{ 'is-active': shell.isActive('/dashboard') }" ng-href="#/dashboard">
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+          <span>概览</span>
+        </a>
+        <a class="nav__item" ng-class="{ 'is-active': shell.isActive('/documents') }" ng-href="#/documents">
+          <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
+          <span>知识库</span>
+        </a>
+        <a class="nav__item" ng-class="{ 'is-active': shell.isActive('/playground') }" ng-href="#/playground">
+          <svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg>
+          <span>调试台</span>
+        </a>
+        <a class="nav__item" ng-class="{ 'is-active': shell.isActive('/settings') }" ng-href="#/settings">
+          <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+          <span>嵌入设置</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__spacer"></div>
+
+      <div class="sidebar__foot">
+        <div class="user-card">
+          <span class="avatar" aria-hidden="true" ng-bind="shell.initials"></span>
+          <div class="user-card__meta">
+            <strong ng-bind="shell.user.displayName || shell.user.email || '管理员'"></strong>
+            <span ng-bind="shell.roleLabel"></span>
+          </div>
+          <button type="button" class="icon-btn icon-btn--sidebar" ng-click="shell.logout()" title="退出登录" aria-label="退出登录">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-logout"></use></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="drawer-scrim" ng-if="shell.visible && shell.drawerOpen" ng-click="shell.closeDrawer()" aria-hidden="true"></div>
+
+    <div class="app__main">
+      <header class="topbar" ng-if="shell.visible">
+        <button type="button" class="icon-btn topbar__menu" ng-click="shell.toggleDrawer()"
+                aria-label="打开导航菜单" aria-expanded="{{ shell.drawerOpen ? 'true' : 'false' }}">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="topbar__title">
+          <p class="eyebrow" ng-bind="shell.pageEyebrow"></p>
+          <h1 ng-bind="shell.pageTitle"></h1>
+        </div>
+        <div class="topbar__right">
+          <span class="tenant-chip">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"></use></svg>
+            <span class="tenant-chip__label" ng-bind="shell.tenant.name || '未命名租户'"></span>
+          </span>
+          <span class="avatar avatar--sm" aria-hidden="true" ng-bind="shell.initials"></span>
+        </div>
+      </header>
+
+      <main class="page" ng-class="{ 'page--bare': !shell.visible }" id="main-content" tabindex="-1">
+        <div ng-view></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-stack" aria-live="polite" aria-atomic="false">
+    <div class="toast" ng-repeat="t in shell.ui.toasts track by t.id" ng-class="'toast--' + t.type" role="status">
+      <span class="toast__dot" aria-hidden="true"></span>
+      <div class="toast__body">
+        <strong ng-if="t.title" ng-bind="t.title"></strong>
+        <span ng-bind="t.message"></span>
+      </div>
+      <button type="button" class="toast__close" ng-click="shell.ui.dismiss(t.id)" aria-label="关闭提示">
+        <svg class="icon icon--xs" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="modal" ng-if="shell.ui.confirmState.open" role="dialog" aria-modal="true"
+       aria-labelledby="cb-modal-title" aria-describedby="cb-modal-desc" ng-click="shell.ui.backdropClick($event)">
+    <div class="modal__card">
+      <span class="modal__icon" ng-class="{ 'modal__icon--danger': shell.ui.confirmState.danger }" aria-hidden="true">
+        <svg class="icon"><use href="#i-alert"></use></svg>
+      </span>
+      <h2 id="cb-modal-title" ng-bind="shell.ui.confirmState.title"></h2>
+      <p id="cb-modal-desc" ng-bind="shell.ui.confirmState.message"></p>
+      <p class="modal__detail" ng-if="shell.ui.confirmState.detail" ng-bind="shell.ui.confirmState.detail"></p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" ng-click="shell.ui.resolveConfirm(false)"
+                ng-bind="shell.ui.confirmState.cancelText || '取消'"></button>
+        <button type="button" class="btn" id="cb-modal-accept"
+                ng-class="shell.ui.confirmState.danger ? 'btn--danger' : 'btn--primary'"
+                ng-click="shell.ui.resolveConfirm(true)" ng-bind="shell.ui.confirmState.confirmText || '确认'"></button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">ChatBetter 管理控制台需要启用 JavaScript 才能运行。</div>
+  </noscript>
+
+  <script src="vendor/angular.min.js"></script>
+  <script src="vendor/angular-route.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/services/api.service.js"></script>
+  <script src="js/services/ui.service.js"></script>
+  <script src="js/controllers/login.controller.js"></script>
+  <script src="js/controllers/shell.controller.js"></script>
+  <script src="js/controllers/dashboard.controller.js"></script>
+  <script src="js/controllers/documents.controller.js"></script>
+  <script src="js/controllers/document-detail.controller.js"></script>
+  <script src="js/controllers/playground.controller.js"></script>
+  <script src="js/controllers/settings.controller.js"></script>
+</body>
+</html>

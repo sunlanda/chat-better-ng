@@ -1,0 +1,23 @@
+# Local development override: publishes PostgreSQL on the loopback interface
+# so you can run the Spring Boot server from your IDE or `mvn spring-boot:run`
+# while the database, object storage and Ollama run in Docker.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db minio ollama
+#   cd server && ./mvnw spring-boot:run
+#
+# Do NOT use this file in production: the database must stay on the internal
+# Docker network only.
+services:
+  db:
+    ports:
+      # Host port 5432 is often already used by a local PostgreSQL installation,
+      # so the development override publishes on 15432 instead.
+      # Set DB_URL=jdbc:postgresql://localhost:15432/chatbetter when running the server on the host.
+      - "127.0.0.1:15432:5432"
+
+  ollama:
+    ports:
+      # A native Ollama installation usually owns 11434 on the host, so publish
+      # the container on 11435 instead.
+      # Set AI_BASE_URL=http://127.0.0.1:11435/v1 when running the server on the host.
+      - "127.0.0.1:11435:11434"

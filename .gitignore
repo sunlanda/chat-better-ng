@@ -1,0 +1,23 @@
+# Secrets and local state
+.env
+.env.local
+data/
+*.log
+.DS_Store
+
+# Java / Maven
+server/target/
+server/.mvn/wrapper/maven-wrapper.jar
+*.class
+
+# Tooling used while developing this repo
+.tools/
+.edge-cdp-profile/
+**/.edge-cdp-profile/
+**/node_modules/
+client/admin/.edge-cdp-profile/
+
+# IDE
+.idea/
+.vscode/
+*.iml

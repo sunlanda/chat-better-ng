@@ -1,0 +1,115 @@
+name: chat-better-ng
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${DB_NAME:-chatbetter}
+      POSTGRES_USER: ${DB_USER:-chatbetter}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-chatbetter}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-chatbetter} -d ${DB_NAME:-chatbetter}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # MinIO's official community image was withdrawn from Docker Hub in 2026.
+  # Silo is an actively maintained, drop-in MinIO fork (same S3 API, env vars,
+  # data path and console) and is what the MinIO Java SDK talks to here.
+  minio:
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-chatbetter}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-chatbetter-secret}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "Pulling light chat + embedding models (first run can take a while)..."
+        ollama pull "${AI_CHAT_MODEL:-qwen2.5:1.5b-instruct}"
+        ollama pull "${AI_EMBEDDING_MODEL:-bge-m3}"
+        echo "Models ready."
+    restart: "no"
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-chatbetter}
+      DB_USER: ${DB_USER:-chatbetter}
+      DB_PASSWORD: ${DB_PASSWORD:-chatbetter}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-chatbetter}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-chatbetter-secret}
+      MINIO_BUCKET: ${MINIO_BUCKET:-chatbetter}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-this-secret-0123456789abcdef0123456789abcdef}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      EMBED_ORIGIN_ENFORCEMENT: ${EMBED_ORIGIN_ENFORCEMENT:-true}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      RATE_LIMIT_CHAT_PER_MINUTE: ${RATE_LIMIT_CHAT_PER_MINUTE:-30}
+      RATE_LIMIT_CHAT_BURST: ${RATE_LIMIT_CHAT_BURST:-8}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_BASE_URL: ${AI_BASE_URL:-http://ollama:11434/v1}
+      AI_API_KEY: ${AI_API_KEY:-ollama}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-qwen2.5:1.5b-instruct}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-bge-m3}
+      AI_EMBEDDING_DIMENSION: ${AI_EMBEDDING_DIMENSION:-1024}
+      AI_TEMPERATURE: ${AI_TEMPERATURE:-0.2}
+      AI_MAX_ANSWER_TOKENS: ${AI_MAX_ANSWER_TOKENS:-900}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@demo.local}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-ChangeMe123!}
+      SEED_TENANT_SLUG: ${SEED_TENANT_SLUG:-demo}
+      SEED_TENANT_NAME: ${SEED_TENANT_NAME:-Demo Workspace}
+      SEED_PUBLIC_KEY: ${SEED_PUBLIC_KEY:-pk_demo_local_dev}
+      PLATFORM_ADMIN_KEY: ${PLATFORM_ADMIN_KEY:-}
+      JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75.0 -XX:+UseG1GC}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  minio_data:
+  ollama_data:

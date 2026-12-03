@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:chatbetter-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: false
+  main:
+    web-application-type: none
+
+app:
+  seed:
+    enabled: false
+  ai:
+    enabled: false
+  storage:
+    type: local
+    local:
+      directory: ${java.io.tmpdir}/chatbetter-test-uploads
+  security:
+    jwt-secret: test-secret-0123456789abcdef0123456789abcdef

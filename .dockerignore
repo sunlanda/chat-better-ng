@@ -1,0 +1,12 @@
+.git
+.gitignore
+.tools
+**/target
+**/.idea
+**/.vscode
+**/.edge-cdp-profile
+**/node_modules
+**/.DS_Store
+data
+*.log
+.env
