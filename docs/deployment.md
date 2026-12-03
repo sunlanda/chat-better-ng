@@ -54,6 +54,13 @@ trust; a mirror sees the image names you pull.
 **B. Run the server on the host** (no `server` image needed) and keep the
 dependencies in Docker:
 
+```powershell
+.\dev.ps1
+```
+
+`dev.ps1` starts `db`/`minio`/`ollama` with the development override, loads
+`.env`, maps `MINIO_ROOT_*` to `MINIO_*`, and runs `java -jar`. Manual equivalent:
+
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db minio ollama ollama-init
 cd server

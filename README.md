@@ -347,6 +347,7 @@ chat-better-ng/
 ├── docker-compose.yml
 ├── docker-compose.dev.yml      # host-run server against Docker dependencies
 ├── .env.example
+├── dev.ps1                     # host-run preview with Docker dependencies
 ├── start.cmd
 ├── start.ps1
 ├── start.sh
@@ -399,6 +400,17 @@ ALTER TABLE knowledge_chunks ADD COLUMN embedding_new vector(768);
 ---
 
 ## 本地开发
+
+### 一条命令本地预览（推荐）
+
+如果 Docker Hub 无法访问，或你只想在本机调试后端，可以用宿主机的 Java 进程 + Docker 里的依赖服务：
+
+```powershell
+cd E:\hub\chat-better-ng
+.\dev.ps1
+```
+
+`dev.ps1` 会启动 `db`、`minio`、`ollama`，把 `.env` 加载进当前进程，自动映射 `MINIO_ROOT_*` → `MINIO_*`，并把数据库/Ollama 指向开发端口 `15432` / `11435`，然后运行 `java -jar`。首次运行会自动执行 `mvn -DskipTests package`。
 
 如果你本机已经安装了 PostgreSQL 或 Ollama（常见于开发机），直接 `docker compose up` 可能因为 5432/11434 端口被占用而失败。使用开发覆盖文件只启动依赖、并把端口改到 15432/11435：
 
