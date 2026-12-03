@@ -1,5 +1,7 @@
 # ChatBetter · 私有化 RAG 智能客服
 
+[![CI](https://github.com/sunlanda/chat-better-ng/actions/workflows/ci.yml/badge.svg)](https://github.com/sunlanda/chat-better-ng/actions/workflows/ci.yml)
+
 一个可以直接私有化部署的在线智能客服系统：管理后台批量上传 PDF / Word / TXT / Markdown，自动做知识抽取、分类、章节总结与向量化；访客侧只需在网站引入一段 JavaScript，就能在右下角获得一个带引用来源的 AI 客服。
 
 前端管理后台使用 **AngularJS 1.8**，后端使用 **Java 17 + Spring Boot 3.3**，向量检索使用 **PostgreSQL + pgvector**，文件存储使用 **S3 兼容对象存储**（默认是 [Silo](https://github.com/pgsty/silo)，一个仍在维护的 MinIO 兼容分支；代码使用 MinIO Java SDK，可无缝切到 AWS S3 / Cloudflare R2 / 自建 MinIO），本地大模型通过 **Ollama** 提供 OpenAI 兼容接口。默认模型为轻量级的 `qwen2.5:1.5b-instruct` + `bge-m3`。
@@ -324,6 +326,7 @@ chat-better-ng/
 │   ├── pom.xml
 │   ├── mvnw / mvnw.cmd
 │   ├── src/main/java/com/chatbetter/
+│   ├── src/test/java/com/chatbetter/   # 82 unit/integration tests
 │   ├── src/main/resources/
 │   │   ├── application.yml
 │   │   └── db/migration/V1__init.sql
@@ -340,7 +343,9 @@ chat-better-ng/
 │   ├── operations.md
 │   ├── widget.md
 │   └── faq.md
+├── .github/workflows/ci.yml    # tests + PostgreSQL integration + JS checks
 ├── docker-compose.yml
+├── docker-compose.dev.yml      # host-run server against Docker dependencies
 ├── .env.example
 ├── start.cmd
 ├── start.ps1

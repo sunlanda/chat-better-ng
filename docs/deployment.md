@@ -13,7 +13,8 @@ docker compose up -d --build
 Windows:
 
 ```powershell
-.\start.ps1
+.\start.cmd
+# or: powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
 The stack:
@@ -22,11 +23,62 @@ The stack:
 | --- | --- | --- | --- |
 | `db` | `pgvector/pgvector:pg16` | PostgreSQL + pgvector + pg_trgm | internal |
 | `minio` | `pgsty/silo` | S3-compatible object storage (MinIO-compatible fork) | 9000/9001 (restrict in prod) |
-| `ollama` | `ollama/ollama` | local model server | 11434 (restrict in prod) |
+| `ollama` | `ollama/ollama` | local model server | internal (not published) |
 | `ollama-init` | `ollama/ollama` | pulls models once | none |
 | `server` | built from `server/Dockerfile` | Spring Boot app + admin + widget | 8080 |
 
+> Ollama is not published to the host by default. A native Ollama installation
+> usually occupies `11434`, so publishing the container on the same port makes
+> Compose fail. The server reaches Ollama over the internal network. Use
+> `docker-compose.dev.yml` (port 11435) if you need host access.
+
 Volumes: `pg_data`, `minio_data`, `ollama_data`. Removing them deletes all data.
+
+## 1.1 When Docker Hub is unreachable
+
+Some corporate networks cannot reach `registry-1.docker.io`, which makes the
+`server` build fail while resolving `maven:3.9.9-eclipse-temurin-17` or
+`eclipse-temurin:17-jre-alpine`. Two supported workarounds:
+
+**A. Configure a registry mirror** in Docker Desktop → Settings → Docker Engine:
+
+```json
+{
+  "registry-mirrors": ["https://dockerproxy.com", "https://docker.m.daocloud.io"]
+}
+```
+
+Restart Docker, then `docker compose up -d --build` again. Use a mirror you
+trust; a mirror sees the image names you pull.
+
+**B. Run the server on the host** (no `server` image needed) and keep the
+dependencies in Docker:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db minio ollama ollama-init
+cd server
+mvn -DskipTests package
+DB_URL=jdbc:postgresql://localhost:15432/chatbetter \
+AI_BASE_URL=http://127.0.0.1:11435/v1 \
+MINIO_ENDPOINT=http://localhost:9000 \
+MINIO_ACCESS_KEY=... MINIO_SECRET_KEY=... \
+java -jar target/chat-better-server.jar
+```
+
+On Windows PowerShell:
+
+```powershell
+.\start.ps1            # first run generates .env
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db minio ollama ollama-init
+cd server
+mvn -DskipTests package
+# then load .env into the process environment and run java -jar (see README 本地开发)
+```
+
+The development override publishes PostgreSQL on `127.0.0.1:15432` and Ollama on
+`127.0.0.1:11435`, avoiding the host's native PostgreSQL (5432) and Ollama
+(11434) installations.
+
 
 > **Object storage note (2026):** MinIO withdrew its official community Docker images from Docker Hub. The Compose file uses [`pgsty/silo`](https://github.com/pgsty/silo), a maintained drop-in MinIO fork with the same S3 API, `MINIO_ROOT_*` environment variables, `/data` volume and console port. The Java code uses the MinIO SDK and does not care which compatible endpoint you use. You can replace the service with any S3-compatible endpoint by changing `MINIO_ENDPOINT`, credentials and bucket; no code change is needed.
 
