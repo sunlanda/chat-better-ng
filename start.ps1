@@ -24,6 +24,37 @@ if (-not (Test-Path ".env")) {
 }
 
 Write-Host "Building and starting chat-better-ng (first run downloads images and AI models)..." -ForegroundColor Cyan
+
+# The server image is built from Docker Hub base images. In networks where
+# registry-1.docker.io is unreachable the build fails with an opaque "EOF"
+# error, so check first and point at the two documented workarounds.
+function Test-DockerHubReachable {
+    try {
+        Invoke-WebRequest -Uri "https://registry-1.docker.io/v2/" -UseBasicParsing -TimeoutSec 8 -ErrorAction Stop | Out-Null
+        return $true
+    } catch {
+        # 401 is the expected unauthenticated response and still proves reachability.
+        $response = $_.Exception.Response
+        if ($response -and $response.StatusCode -eq 401) { return $true }
+        return $false
+    }
+}
+
+$serverImage = (docker images --format "{{.Repository}}" 2>$null | Where-Object { $_ -eq "chat-better-ng-server" })
+if (-not $serverImage -and -not (Test-DockerHubReachable)) {
+    Write-Host ""
+    Write-Host "Docker Hub (registry-1.docker.io) is not reachable from this machine." -ForegroundColor Red
+    Write-Host "The server image cannot be built until you either:" -ForegroundColor Yellow
+    Write-Host "  1. Configure a registry mirror in Docker Desktop -> Settings -> Docker Engine:"
+    Write-Host '       { "registry-mirrors": ["https://dockerproxy.com"] }'
+    Write-Host "     then run this script again; or"
+    Write-Host "  2. Run the server on the host and keep dependencies in Docker:"
+    Write-Host "       docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db minio ollama ollama-init"
+    Write-Host "       cd server; mvn -DskipTests package; java -jar target\chat-better-server.jar"
+    Write-Host "     See docs/deployment.md section 1.1 for the full commands." -ForegroundColor Gray
+    exit 1
+}
+
 docker compose up -d --build
 if ($LASTEXITCODE -ne 0) { throw "docker compose failed with exit code $LASTEXITCODE" }
 

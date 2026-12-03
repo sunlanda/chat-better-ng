@@ -28,6 +28,22 @@ if [ ! -f .env ]; then
 fi
 
 echo "Building and starting chat-better-ng (first run downloads images and AI models)..."
+
+# The server image is built from Docker Hub base images. Warn clearly when the
+# registry is unreachable instead of failing with an opaque build error.
+if ! docker image inspect chat-better-ng-server >/dev/null 2>&1; then
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 https://registry-1.docker.io/v2/ || true)"
+  if [ "$code" != "401" ] && [ "$code" != "200" ]; then
+    echo
+    echo "Docker Hub (registry-1.docker.io) is not reachable from this machine." >&2
+    echo "Either configure a registry mirror in /etc/docker/daemon.json, or run the server on the host:" >&2
+    echo "  docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db minio ollama ollama-init" >&2
+    echo "  cd server && mvn -DskipTests package && java -jar target/chat-better-server.jar" >&2
+    echo "See docs/deployment.md section 1.1." >&2
+    exit 1
+  fi
+fi
+
 docker compose up -d --build
 
 echo
